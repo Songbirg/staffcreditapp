@@ -49,5 +49,4 @@ Add these (copy from your `.env` file):
 
 Your app will deploy to Netlify automatically after the push succeeds.
 
-**New Resend API Key**: `re_Wv7ktYB3_EFHeicxxuL8AE1AGXqC4ZdeZ`
-- Save this for Supabase Edge Function configuration later
+**Resend API Key**: (Stored securely - use for Supabase Edge Function configuration)

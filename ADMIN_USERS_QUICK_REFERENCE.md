@@ -2,13 +2,19 @@
 
 ## 👥 Admin Users to Create
 
-### 1. Staffadmin (Primary Admin)
+### 1. Staffcreditadmin (Primary Admin)
+- **Email**: staffcreditadmin@staffcredit.com
+- **Password**: Staffadmin@1
+- **Status**: ⏳ Pending creation
+- **Setup Guide**: See `STAFFCREDITADMIN_SETUP_GUIDE.md`
+
+### 2. Staffadmin (Secondary Admin)
 - **Email**: staffadmin@staffcredit.com
 - **Password**: Staffadmin@1
 - **Status**: ⏳ Pending creation
 - **Setup Guide**: See `STAFFADMIN_SETUP_GUIDE.md`
 
-### 2. Russonray (Secondary Admin)
+### 3. Russonray (Additional Admin)
 - **Email**: russonray@yahoo.com
 - **Password**: Institute@1
 - **Status**: ⏳ Pending creation
@@ -32,9 +38,15 @@
 
 3. **Assign Admin Roles**
    - Go to **SQL Editor**
-   - Run this for BOTH users:
+   - Run this for ALL THREE users:
 
 ```sql
+-- Add admin role to staffcreditadmin
+INSERT INTO public.user_roles (user_id, role)
+SELECT id, 'admin' FROM auth.users 
+WHERE email = 'staffcreditadmin@staffcredit.com'
+ON CONFLICT (user_id, role) DO NOTHING;
+
 -- Add admin role to staffadmin
 INSERT INTO public.user_roles (user_id, role)
 SELECT id, 'admin' FROM auth.users 
@@ -47,7 +59,7 @@ SELECT id, 'admin' FROM auth.users
 WHERE email = 'russonray@yahoo.com'
 ON CONFLICT (user_id, role) DO NOTHING;
 
--- Verify both users
+-- Verify all three users
 SELECT 
   u.email,
   ur.role,
@@ -55,7 +67,7 @@ SELECT
   '✅ Admin role assigned' as status
 FROM auth.users u
 JOIN public.user_roles ur ON u.id = ur.user_id
-WHERE u.email IN ('staffadmin@staffcredit.com', 'russonray@yahoo.com')
+WHERE u.email IN ('staffcreditadmin@staffcredit.com', 'staffadmin@staffcredit.com', 'russonray@yahoo.com')
 ORDER BY u.email;
 ```
 
@@ -63,8 +75,12 @@ ORDER BY u.email;
 
 ## ✅ Verification Checklist
 
-After creating both users, verify:
+After creating all three users, verify:
 
+- [ ] staffcreditadmin@staffcredit.com exists in Supabase
+- [ ] staffcreditadmin@staffcredit.com has admin role
+- [ ] staffcreditadmin@staffcredit.com email is confirmed
+- [ ] Can login with Staffadmin@1 password
 - [ ] staffadmin@staffcredit.com exists in Supabase
 - [ ] staffadmin@staffcredit.com has admin role
 - [ ] staffadmin@staffcredit.com email is confirmed
@@ -98,9 +114,11 @@ After creating both users, verify:
 
 ## 🛠️ SQL Files Available
 
+- `CREATE_STAFFCREDITADMIN_USER.sql` - For staffcreditadmin user
 - `CREATE_STAFFADMIN_USER.sql` - For staffadmin user
 - `CREATE_ADMIN_RUSSONRAY_YAHOO.sql` - For russonray user
 - `CREATE_ADMIN_INSTRUCTIONS.md` - Detailed instructions for russonray
+- `STAFFCREDITADMIN_SETUP_GUIDE.md` - Detailed instructions for staffcreditadmin
 - `STAFFADMIN_SETUP_GUIDE.md` - Detailed instructions for staffadmin
 
 ---

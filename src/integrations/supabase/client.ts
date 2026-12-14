@@ -19,9 +19,13 @@ function createSupabaseClient() {
     throw new Error(message);
   }
 
+  // Use localStorage for local development, brokeredPreviewStorage for Lovable preview
+  const isLocalDev = typeof window !== 'undefined' && 
+    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+  
   return createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     auth: {
-      storage: brokeredPreviewStorage(),
+      storage: isLocalDev ? (typeof localStorage !== 'undefined' ? localStorage : undefined) : brokeredPreviewStorage(),
       persistSession: true,
       autoRefreshToken: true,
     }

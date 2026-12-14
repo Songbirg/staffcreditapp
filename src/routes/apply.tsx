@@ -94,18 +94,24 @@ function ApplyPage() {
 
   useEffect(() => {
     (async () => {
-      const { data } = await supabase.auth.getSession();
-      const u = data.session?.user;
-      if (u) {
-        setUser({ id: u.id, email: u.email ?? "" });
-        setEmail(u.email ?? "");
-        const { data: p } = await supabase.from("profiles").select("*").eq("id", u.id).maybeSingle();
-        if (p) {
-          setProfile(p as Profile);
-          if (p.next_pay_date) setPayDate(p.next_pay_date);
+      try {
+        const { data } = await supabase.auth.getSession();
+        const u = data.session?.user;
+        if (u) {
+          setUser({ id: u.id, email: u.email ?? "" });
+          setEmail(u.email ?? "");
+          const { data: p } = await supabase.from("profiles").select("*").eq("id", u.id).maybeSingle();
+          if (p) {
+            setProfile(p as Profile);
+            if (p.next_pay_date) setPayDate(p.next_pay_date);
+          }
         }
+      } catch (error) {
+        console.error("Apply page session check failed:", error);
+        // Fail gracefully - user can still fill out form
+      } finally {
+        setLoadingProfile(false);
       }
-      setLoadingProfile(false);
     })();
   }, []);
 

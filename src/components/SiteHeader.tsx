@@ -31,7 +31,12 @@ export function SiteHeader() {
   }, []);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setUser(data.session?.user ?? null));
+    supabase.auth.getSession()
+      .then(({ data }) => setUser(data.session?.user ?? null))
+      .catch((error) => {
+        console.error("SiteHeader session check failed:", error);
+        setUser(null); // Fail gracefully
+      });
     const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setUser(s?.user ?? null));
     return () => sub.subscription.unsubscribe();
   }, []);

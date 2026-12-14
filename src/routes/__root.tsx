@@ -113,11 +113,16 @@ function AuthListener() {
   const router = useRouter();
   const qc = useQueryClient();
   useEffect(() => {
-    const { data: sub } = supabase.auth.onAuthStateChange(() => {
-      router.invalidate();
-      qc.invalidateQueries();
-    });
-    return () => sub.subscription.unsubscribe();
+    try {
+      const { data: sub } = supabase.auth.onAuthStateChange(() => {
+        router.invalidate();
+        qc.invalidateQueries();
+      });
+      return () => sub.subscription.unsubscribe();
+    } catch (error) {
+      console.error("AuthListener failed:", error);
+      // Fail gracefully - app will still work without auth listener
+    }
   }, [router, qc]);
   return null;
 }

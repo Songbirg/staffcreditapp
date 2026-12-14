@@ -3,9 +3,20 @@
 -- Project: uvxwbptgsisjqqxsjqab
 -- ============================================
 
--- Step 1: Create role types
-CREATE TYPE IF NOT EXISTS public.app_role AS ENUM ('admin', 'client');
-CREATE TYPE IF NOT EXISTS public.loan_status AS ENUM ('new','pending','approved','declined','paid','unpaid');
+-- Step 1: Create role types (only if they don't exist)
+DO $$ 
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'app_role') THEN
+    CREATE TYPE public.app_role AS ENUM ('admin', 'client');
+  END IF;
+END $$;
+
+DO $$ 
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'loan_status') THEN
+    CREATE TYPE public.loan_status AS ENUM ('new','pending','approved','declined','paid','unpaid');
+  END IF;
+END $$;
 
 -- Step 2: Create user_roles table
 CREATE TABLE IF NOT EXISTS public.user_roles (
@@ -137,68 +148,87 @@ $$;
 GRANT EXECUTE ON FUNCTION public.has_role(uuid, app_role) TO authenticated;
 
 -- Step 11: Create RLS policies for user_roles
-CREATE POLICY IF NOT EXISTS "Users view own roles" ON public.user_roles
+DROP POLICY IF EXISTS "Users view own roles" ON public.user_roles;
+CREATE POLICY "Users view own roles" ON public.user_roles
   FOR SELECT TO authenticated USING (auth.uid() = user_id);
 
-CREATE POLICY IF NOT EXISTS "Admins view all roles" ON public.user_roles
+DROP POLICY IF EXISTS "Admins view all roles" ON public.user_roles;
+CREATE POLICY "Admins view all roles" ON public.user_roles
   FOR SELECT TO authenticated USING (public.has_role(auth.uid(), 'admin'));
 
-CREATE POLICY IF NOT EXISTS "Admins manage roles" ON public.user_roles
+DROP POLICY IF EXISTS "Admins manage roles" ON public.user_roles;
+CREATE POLICY "Admins manage roles" ON public.user_roles
   FOR ALL TO authenticated 
   USING (public.has_role(auth.uid(), 'admin'))
   WITH CHECK (public.has_role(auth.uid(), 'admin'));
 
 -- Step 12: Create RLS policies for profiles
-CREATE POLICY IF NOT EXISTS "Users view own profile" ON public.profiles
+DROP POLICY IF EXISTS "Users view own profile" ON public.profiles;
+CREATE POLICY "Users view own profile" ON public.profiles
   FOR SELECT TO authenticated USING (auth.uid() = id);
 
-CREATE POLICY IF NOT EXISTS "Users update own profile" ON public.profiles
+DROP POLICY IF EXISTS "Users update own profile" ON public.profiles;
+CREATE POLICY "Users update own profile" ON public.profiles
   FOR UPDATE TO authenticated USING (auth.uid() = id);
 
-CREATE POLICY IF NOT EXISTS "Users insert own profile" ON public.profiles
+DROP POLICY IF EXISTS "Users insert own profile" ON public.profiles;
+CREATE POLICY "Users insert own profile" ON public.profiles
   FOR INSERT TO authenticated WITH CHECK (auth.uid() = id);
 
-CREATE POLICY IF NOT EXISTS "Admins view all profiles" ON public.profiles
+DROP POLICY IF EXISTS "Admins view all profiles" ON public.profiles;
+CREATE POLICY "Admins view all profiles" ON public.profiles
   FOR SELECT TO authenticated USING (public.has_role(auth.uid(), 'admin'));
 
-CREATE POLICY IF NOT EXISTS "Admins update all profiles" ON public.profiles
+DROP POLICY IF EXISTS "Admins update all profiles" ON public.profiles;
+CREATE POLICY "Admins update all profiles" ON public.profiles
   FOR UPDATE TO authenticated USING (public.has_role(auth.uid(), 'admin'));
 
 -- Step 13: Create RLS policies for loan_applications
-CREATE POLICY IF NOT EXISTS "Clients view own loans" ON public.loan_applications
+DROP POLICY IF EXISTS "Clients view own loans" ON public.loan_applications;
+CREATE POLICY "Clients view own loans" ON public.loan_applications
   FOR SELECT TO authenticated USING (auth.uid() = user_id);
 
-CREATE POLICY IF NOT EXISTS "Clients create own loans" ON public.loan_applications
+DROP POLICY IF EXISTS "Clients create own loans" ON public.loan_applications;
+CREATE POLICY "Clients create own loans" ON public.loan_applications
   FOR INSERT TO authenticated WITH CHECK (auth.uid() = user_id);
 
-CREATE POLICY IF NOT EXISTS "Admins view all loans" ON public.loan_applications
+DROP POLICY IF EXISTS "Admins view all loans" ON public.loan_applications;
+CREATE POLICY "Admins view all loans" ON public.loan_applications
   FOR SELECT TO authenticated USING (public.has_role(auth.uid(), 'admin'));
 
-CREATE POLICY IF NOT EXISTS "Admins update loans" ON public.loan_applications
+DROP POLICY IF EXISTS "Admins update loans" ON public.loan_applications;
+CREATE POLICY "Admins update loans" ON public.loan_applications
   FOR UPDATE TO authenticated USING (public.has_role(auth.uid(), 'admin'));
 
 -- Step 14: Create RLS policies for documents
-CREATE POLICY IF NOT EXISTS "Users manage own docs" ON public.documents
+DROP POLICY IF EXISTS "Users manage own docs" ON public.documents;
+CREATE POLICY "Users manage own docs" ON public.documents
   FOR ALL TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
 
-CREATE POLICY IF NOT EXISTS "Admins view all docs" ON public.documents
+DROP POLICY IF EXISTS "Admins view all docs" ON public.documents;
+CREATE POLICY "Admins view all docs" ON public.documents
   FOR SELECT TO authenticated USING (public.has_role(auth.uid(), 'admin'));
 
 -- Step 15: Create RLS policies for notifications
-CREATE POLICY IF NOT EXISTS "Users see own notifications" ON public.notifications
+DROP POLICY IF EXISTS "Users see own notifications" ON public.notifications;
+CREATE POLICY "Users see own notifications" ON public.notifications
   FOR SELECT TO authenticated USING (auth.uid() = user_id);
 
-CREATE POLICY IF NOT EXISTS "Users update own notifications" ON public.notifications
+DROP POLICY IF EXISTS "Users update own notifications" ON public.notifications;
+CREATE POLICY "Users update own notifications" ON public.notifications
   FOR UPDATE TO authenticated USING (auth.uid() = user_id);
 
-CREATE POLICY IF NOT EXISTS "Admins view all notifications" ON public.notifications
+DROP POLICY IF EXISTS "Admins view all notifications" ON public.notifications;
+CREATE POLICY "Admins view all notifications" ON public.notifications
   FOR SELECT TO authenticated USING (public.has_role(auth.uid(), 'admin'));
 
 -- Step 16: Create RLS policies for audit_logs
-CREATE POLICY IF NOT EXISTS "Admins view audit logs" ON public.audit_logs
+DROP POLICY IF EXISTS "Admins view audit logs" ON public.audit_logs;
+CREATE POLICY "Admins view audit logs" ON public.audit_logs
   FOR SELECT TO authenticated USING (has_role(auth.uid(), 'admin'::app_role));
 
-CREATE POLICY IF NOT EXISTS "Admins insert audit logs" ON public.audit_logs
+DROP POLICY IF EXISTS "Admins insert audit logs" ON public.audit_logs;
+CREATE POLICY "Admins insert audit logs" ON public.audit_logs
   FOR INSERT TO authenticated 
   WITH CHECK (has_role(auth.uid(), 'admin'::app_role) AND admin_id = auth.uid());
 

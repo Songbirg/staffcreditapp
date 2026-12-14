@@ -28,9 +28,14 @@ function AuthPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) navigate({ to: "/dashboard" });
-    });
+    supabase.auth.getSession()
+      .then(({ data }) => {
+        if (data.session) navigate({ to: "/dashboard" });
+      })
+      .catch((error) => {
+        console.error("Session check failed:", error);
+        // Silently fail - user can still login
+      });
   }, [navigate]);
 
   const submit = async (e: React.FormEvent) => {

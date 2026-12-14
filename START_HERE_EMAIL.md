@@ -2,7 +2,7 @@
 
 ## What You Need
 
-✅ Resend API Key: `re_4ZNZzGXq_8supK72t9L63GBBf7Yah8tLH`
+✅ Resend API Key: `[Get from Resend dashboard]`
 ✅ Email: `ericmnisi856@gmail.com`
 ✅ Code is ready (I already updated it!)
 
@@ -28,7 +28,7 @@
 4. **Add Secrets** (Important!)
    - In the function page, find **Secrets** or **Environment Variables**
    - Add these:
-     - `RESEND_API_KEY` = `re_4ZNZzGXq_8supK72t9L63GBBf7Yah8tLH`
+     - `RESEND_API_KEY` = `[Your Resend API key]`
      - `SUPABASE_URL` = `https://nnmmccdlvifrptxdvzwu.supabase.co`
      - `SUPABASE_SERVICE_ROLE_KEY` = (Get from: Project Settings → API → service_role key)
 
@@ -48,7 +48,7 @@ supabase login
 supabase link --project-ref nnmmccdlvifrptxdvzwu
 
 # Set secret
-supabase secrets set RESEND_API_KEY=re_4ZNZzGXq_8supK72t9L63GBBf7Yah8tLH
+supabase secrets set RESEND_API_KEY=YOUR_RESEND_API_KEY
 
 # Deploy
 supabase functions deploy send-loan-notification

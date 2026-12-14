@@ -2,7 +2,7 @@
 
 ## Your Resend API Key
 ```
-re_4ZNZzGXq_8supK72t9L63GBBf7Yah8tLH
+[REDACTED - Check your Resend dashboard for API key]
 ```
 
 ## Deployment Steps
@@ -27,7 +27,7 @@ supabase link --project-ref nnmmccdlvifrptxdvzwu --password YOUR_ACCESS_TOKEN
 
 **Step 2: Set Secrets**
 ```bash
-supabase secrets set RESEND_API_KEY=re_4ZNZzGXq_8supK72t9L63GBBf7Yah8tLH
+supabase secrets set RESEND_API_KEY=YOUR_RESEND_API_KEY
 ```
 
 **Step 3: Deploy Function**

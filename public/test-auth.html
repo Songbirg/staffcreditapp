@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Supabase Auth Test</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .result {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 5px;
+            background: #f0f0f0;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            cursor: pointer;
+        }
+        input {
+            padding: 8px;
+            margin: 5px 0;
+            width: 300px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔧 Supabase Connection Test</h1>
+    
+    <div class="result info">
+        <h3>Configuration:</h3>
+        <p><strong>URL:</strong> <span id="url"></span></p>
+        <p><strong>Key:</strong> <span id="key"></span></p>
+    </div>
+
+    <div class="result" id="connectionResult">
+        <h3>Testing connection...</h3>
+    </div>
+
+    <hr>
+
+    <h2>Test Login</h2>
+    <div>
+        <input type="email" id="email" placeholder="Email" value="russonray@yahoo.com"><br>
+        <input type="password" id="password" placeholder="Password" value="Institute@1"><br>
+        <button onclick="testLogin()">Test Login</button>
+        <button onclick="testSignUp()">Test Sign Up</button>
+    </div>
+
+    <div class="result" id="loginResult" style="display:none;">
+        <h3>Login Result:</h3>
+        <pre id="loginData"></pre>
+    </div>
+
+    <script>
+        // Configuration
+        const SUPABASE_URL = 'https://uvxwbptgsisjqqxsjqab.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV2eHdicHRnc2lzanFxeHNqcWFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMzUxOTQsImV4cCI6MjExMjgxMTE5NH0.HiCzBzqFNY7iD0wpqck4sFr99swRn6Qh0kwTsp3aoo4';
+
+        // Display config
+        document.getElementById('url').textContent = SUPABASE_URL;
+        document.getElementById('key').textContent = SUPABASE_KEY.substring(0, 30) + '...';
+
+        // Create Supabase client
+        const { createClient } = supabase;
+        const client = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        // Test connection
+        async function testConnection() {
+            const result = document.getElementById('connectionResult');
+            
+            try {
+                // Test 1: Simple fetch to check if Supabase is reachable
+                const response = await fetch(SUPABASE_URL + '/rest/v1/', {
+                    headers: {
+                        'apikey': SUPABASE_KEY
+                    }
+                });
+
+                if (response.ok || response.status === 401) {
+                    result.className = 'result success';
+                    result.innerHTML = '<h3>✅ Connection Successful!</h3><p>Supabase API is reachable.</p>';
+                } else {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                // Test 2: Check if we can query a table
+                const { data, error } = await client.from('user_roles').select('count');
+                
+                if (error) {
+                    result.innerHTML += `<p><strong>Table query:</strong> ⚠️ ${error.message}</p>`;
+                } else {
+                    result.innerHTML += '<p><strong>Table query:</strong> ✅ user_roles table accessible</p>';
+                }
+
+            } catch (error) {
+                result.className = 'result error';
+                result.innerHTML = `
+                    <h3>❌ Connection Failed!</h3>
+                    <p><strong>Error:</strong> ${error.message}</p>
+                    <p><strong>Possible issues:</strong></p>
+                    <ul>
+                        <li>Supabase project is paused or deleted</li>
+                        <li>Wrong API URL or key</li>
+                        <li>Network/firewall blocking connection</li>
+                        <li>CORS configuration issue</li>
+                    </ul>
+                `;
+            }
+        }
+
+        async function testLogin() {
+            const resultDiv = document.getElementById('loginResult');
+            const dataDiv = document.getElementById('loginData');
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result info';
+            dataDiv.textContent = 'Attempting login...';
+
+            try {
+                const { data, error } = await client.auth.signInWithPassword({
+                    email: email,
+                    password: password
+                });
+
+                if (error) {
+                    resultDiv.className = 'result error';
+                    dataDiv.textContent = JSON.stringify(error, null, 2);
+                } else {
+                    resultDiv.className = 'result success';
+                    dataDiv.textContent = '✅ Login successful!\n\n' + JSON.stringify(data, null, 2);
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                dataDiv.textContent = error.message;
+            }
+        }
+
+        async function testSignUp() {
+            const resultDiv = document.getElementById('loginResult');
+            const dataDiv = document.getElementById('loginData');
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result info';
+            dataDiv.textContent = 'Attempting sign up...';
+
+            try {
+                const { data, error } = await client.auth.signUp({
+                    email: email,
+                    password: password
+                });
+
+                if (error) {
+                    resultDiv.className = 'result error';
+                    dataDiv.textContent = JSON.stringify(error, null, 2);
+                } else {
+                    resultDiv.className = 'result success';
+                    dataDiv.textContent = '✅ Sign up successful!\n\n' + JSON.stringify(data, null, 2);
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                dataDiv.textContent = error.message;
+            }
+        }
+
+        // Run connection test on page load
+        testConnection();
+    </script>
+</body>
+</html>

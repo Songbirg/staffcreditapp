@@ -1,7 +1,7 @@
 import { defineNitroConfig } from "nitro/config";
 
 export default defineNitroConfig({
-  preset: "netlify",
+  preset: "vercel",
   compatibilityDate: "2025-01-01",
   output: {
     dir: ".output",
